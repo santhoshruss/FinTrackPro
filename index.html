@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#6366F1"/>
+  <meta name="description" content="FinTrack Pro — A beautiful, offline-first personal finance dashboard. Track income, expenses, budgets & savings with interactive charts."/>
+  <meta name="keywords" content="finance tracker, budget planner, expense tracker, savings tracker, personal finance, PWA"/>
+  <meta name="author" content="FinTrack Pro"/>
+  <meta name="robots" content="index, follow"/>
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="FinTrack Pro — Personal Finance Dashboard"/>
+  <meta property="og:description" content="Track income, expenses, budgets & savings with beautiful charts. Free, offline-first, no backend required."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:image" content="assets/images/og-image.png"/>
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="FinTrack Pro"/>
+  <meta name="twitter:description" content="Beautiful personal finance dashboard — free, offline-first PWA."/>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="FinTrack Pro"/>
+
+  <title>FinTrack Pro — Personal Finance Dashboard</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- ── Loading Screen ─────────────────────────────────────── -->
+<div class="loader-overlay" id="loaderOverlay">
+  <div class="loader-content">
+    <div class="loader-logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <path d="M8 20L14 14L18 18L24 12" stroke="#6366F1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="24" cy="12" r="2" fill="#06B6D4"/>
+        <path d="M6 26H26" stroke="#6366F1" stroke-width="1.5" stroke-linecap="round" opacity=".4"/>
+      </svg>
+    </div>
+    <div class="loader-text">FinTrack <span>Pro</span></div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+    <div class="loader-sub">Loading your financial dashboard…</div>
+  </div>
+</div>
+
+<!-- ── Background Effects ─────────────────────────────────── -->
+<canvas class="particle-canvas" id="particleCanvas"></canvas>
+<div class="bg-blob blob-1"></div>
+<div class="bg-blob blob-2"></div>
+<div class="bg-blob blob-3"></div>
+<canvas class="confetti-canvas" id="confettiCanvas"></canvas>
+
+<!-- ── Toast Container ───────────────────────────────────── -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     APP SHELL
+════════════════════════════════════════════════════════════ -->
+<div class="app-shell" id="appShell">
+
+  <!-- ── Sidebar Overlay ─────────────────────────────────── -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SIDEBAR
+  ════════════════════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Brand -->
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+            <path d="M8 20L14 14L18 18L24 12" stroke="#6366F1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="24" cy="12" r="2" fill="#06B6D4"/>
+            <path d="M6 26H26" stroke="#6366F1" stroke-width="1.5" stroke-linecap="round" opacity=".4"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">FinTrack<span class="brand-tag">PRO</span></span>
+        </div>
+      </div>
+      <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+
+      <a class="nav-item active" data-section="dashboard">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </span>
+        <span class="nav-label">Dashboard</span>
+        <span class="active-dot"></span>
+      </a>
+
+      <a class="nav-item" data-section="transactions">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </span>
+        <span class="nav-label">Transactions</span>
+      </a>
+
+      <a class="nav-item" data-section="analytics">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </span>
+        <span class="nav-label">Analytics</span>
+      </a>
+
+      <a class="nav-item" data-section="budgets">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </span>
+        <span class="nav-label">Budgets</span>
+      </a>
+
+      <a class="nav-item" data-section="savings">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </span>
+        <span class="nav-label">Savings Goals</span>
+      </a>
+
+      <a class="nav-item" data-section="reports">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </span>
+        <span class="nav-label">Reports</span>
+      </a>
+
+      <!-- Tools -->
+      <div class="nav-section-label" style="margin-top:.75rem">Tools</div>
+
+      <a class="nav-item" id="themeToggle">
+        <span class="nav-icon" id="themeIcon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </span>
+        <span class="nav-label" id="themeLabel">Light Mode</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-divider"></div>
+
+    <!-- Data Actions -->
+    <div class="sidebar-actions">
+      <div class="nav-section-label" style="padding:.6rem .5rem .3rem">Data</div>
+
+      <button class="sidebar-action-btn" id="exportCSVBtn">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </span>
+        Export CSV
+      </button>
+
+      <button class="sidebar-action-btn" id="importCSVBtn">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </span>
+        Import CSV
+      </button>
+
+      <button class="sidebar-action-btn" id="backupBtn">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        </span>
+        Backup Data
+      </button>
+
+      <button class="sidebar-action-btn" id="restoreBtn">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+        </span>
+        Restore Backup
+      </button>
+
+      <button class="sidebar-action-btn" id="clearDataBtn" style="color:var(--danger)">
+        <span class="nav-icon" style="color:var(--danger)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </span>
+        Reset All Data
+      </button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <!-- User -->
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-avatar" id="userInitials">U</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">User</div>
+          <div class="user-plan">Personal Plan · Free</div>
+        </div>
+        <div class="user-status"></div>
+      </div>
+    </div>
+
+    <!-- Hidden file inputs -->
+    <input type="file" id="importCSVFile" accept=".csv" style="display:none"/>
+    <input type="file" id="restoreFile" accept=".json" style="display:none"/>
+  </aside>
+
+  <!-- ═══════════════════════════════════════════════════════
+       MAIN CONTENT
+  ════════════════════════════════════════════════════════ -->
+  <main class="main-content">
+
+    <!-- ── Top Nav ───────────────────────────────────────── -->
+    <header class="top-nav">
+      <div class="top-nav-left">
+        <button class="hamburger" id="hamburger" aria-label="Open menu">
+          <span></span><span></span><span></span>
+        </button>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="top-nav-right">
+        <!-- Global search -->
+        <div class="search-bar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="globalSearch" placeholder="Search…" aria-label="Search transactions"/>
+        </div>
+
+        <!-- Currency -->
+        <div class="currency-select-wrap">
+          <select id="currencySelect" aria-label="Select currency"></select>
+        </div>
+
+        <!-- Notifications -->
+        <button class="icon-btn" title="Budget alerts">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="notif-dot" id="notifDot"></span>
+        </button>
+
+        <!-- PWA Install -->
+        <button id="installPWABtn" title="Install app">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Install App
+        </button>
+
+        <!-- Add Transaction -->
+        <button class="btn btn-primary ripple" id="addTransactionBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add
+        </button>
+      </div>
+    </header>
+
+    <!-- ════════════════════════════════════════════════════
+         DASHBOARD SECTION
+    ═════════════════════════════════════════════════════ -->
+    <section class="section active" id="section-dashboard">
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">Good day! 👋</div>
+          <div class="section-sub" id="currentMonthLabel">Here's your financial overview</div>
+        </div>
+        <button class="btn btn-primary ripple" id="addTxBtn2">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Transaction
+        </button>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+
+        <!-- Total Balance -->
+        <div class="glass-card stat-card reveal" style="--icon-color:#6366F1" data-delay="0">
+          <div class="stat-card-inner">
+            <div class="stat-icon-wrap">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <div class="stat-details">
+              <div class="stat-label">Total Balance</div>
+              <div class="stat-value" id="totalBalance">₹0.00</div>
+              <div class="stat-change">All time net worth</div>
+            </div>
+          </div>
+          <div class="stat-sparkline"><canvas id="sparkBalance"></canvas></div>
+        </div>
+
+        <!-- Monthly Income -->
+        <div class="glass-card stat-card reveal" style="--icon-color:#10B981" data-delay="60">
+          <div class="stat-card-inner">
+            <div class="stat-icon-wrap">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </div>
+            <div class="stat-details">
+              <div class="stat-label">Monthly Income</div>
+              <div class="stat-value" id="monthlyIncome">₹0.00</div>
+              <div class="stat-change" id="incomeChange">No data last month</div>
+            </div>
+          </div>
+          <div class="stat-sparkline"><canvas id="sparkIncome"></canvas></div>
+        </div>
+
+        <!-- Monthly Expenses -->
+        <div class="glass-card stat-card reveal" style="--icon-color:#EF4444" data-delay="120">
+          <div class="stat-card-inner">
+            <div class="stat-icon-wrap">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+            </div>
+            <div class="stat-details">
+              <div class="stat-label">Monthly Expenses</div>
+              <div class="stat-value" id="monthlyExpenses">₹0.00</div>
+              <div class="stat-change" id="expenseChange">No data last month</div>
+            </div>
+          </div>
+          <div class="stat-sparkline"><canvas id="sparkExpense"></canvas></div>
+        </div>
+
+        <!-- Monthly Savings -->
+        <div class="glass-card stat-card reveal" style="--icon-color:#06B6D4" data-delay="180">
+          <div class="stat-card-inner">
+            <div class="stat-icon-wrap">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+            <div class="stat-details">
+              <div class="stat-label">Net Savings</div>
+              <div class="stat-value" id="monthlySavings">₹0.00</div>
+              <div class="stat-change" id="savingsRate">0% savings rate</div>
+            </div>
+          </div>
+          <div class="stat-sparkline"><canvas id="sparkSavings"></canvas></div>
+        </div>
+
+      </div><!-- /stats-grid -->
+
+      <!-- Charts Row -->
+      <div class="charts-row" style="margin-bottom:1rem">
+        <div class="glass-card chart-card reveal" style="flex:2;min-height:280px">
+          <div class="chart-card-header">
+            <div class="chart-card-title">Income vs Expenses</div>
+            <div class="chart-legend">
+              <span class="legend-dot" style="background:#10B981"></span>Income&nbsp;&nbsp;
+              <span class="legend-dot" style="background:#EF4444"></span>Expenses
+            </div>
+          </div>
+          <div class="chart-wrap" style="height:220px"><canvas id="barChart"></canvas></div>
+        </div>
+        <div class="glass-card chart-card reveal" style="flex:1;min-height:280px">
+          <div class="chart-card-header">
+            <div class="chart-card-title">Spending by Category</div>
+          </div>
+          <div class="chart-wrap" style="height:220px"><canvas id="pieChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Recent Transactions -->
+      <div class="glass-card reveal">
+        <div class="card-header-row">
+          <div class="chart-card-title">Recent Transactions</div>
+          <button class="btn btn-ghost btn-sm" onclick="switchSection('transactions')">View All →</button>
+        </div>
+        <div id="recentTxList"></div>
+      </div>
+
+    </section><!-- /dashboard -->
+
+
+    <!-- ════════════════════════════════════════════════════
+         TRANSACTIONS SECTION
+    ═════════════════════════════════════════════════════ -->
+    <section class="section" id="section-transactions">
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">Transactions</div>
+          <div class="section-sub">Manage and review all your transactions</div>
+        </div>
+        <button class="btn btn-primary ripple" onclick="openTxModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Transaction
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="glass-card reveal" style="margin-bottom:1rem">
+        <div class="tx-filters">
+          <input type="search" class="filter-input" id="txSearch" placeholder="🔍 Search transactions…" style="min-width:200px"/>
+          <select class="filter-select" id="txTypeFilter">
+            <option value="all">All Types</option>
+            <option value="income">Income Only</option>
+            <option value="expense">Expenses Only</option>
+          </select>
+          <select class="filter-select" id="txCatFilter"></select>
+          <input type="month" class="filter-input" id="txMonthFilter" style="min-width:150px"/>
+          <button class="btn btn-ghost btn-sm" id="txClearFilters">Clear</button>
+        </div>
+        <div style="margin-top:.75rem;display:flex;align-items:center;justify-content:space-between">
+          <span id="txCount" style="font-size:.8rem;color:var(--text-3)">0 transactions</span>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="glass-card reveal" style="overflow:hidden;padding:0">
+        <div class="tx-table-wrap">
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th class="text-right">Amount</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+        </div>
+        <div id="txEmptyState" class="empty-state" style="display:none">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".25"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <p>No transactions found. Try adjusting your filters or add a new transaction.</p>
+          <button class="btn btn-primary btn-sm" onclick="openTxModal()">Add Transaction</button>
+        </div>
+      </div>
+
+    </section><!-- /transactions -->
+
+
+    <!-- ════════════════════════════════════════════════════
+         ANALYTICS SECTION
+    ═════════════════════════════════════════════════════ -->
+    <section class="section analytics-section" id="section-analytics">
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">Analytics</div>
+          <div class="section-sub">Visual breakdown of your financial trends</div>
+        </div>
+      </div>
+
+      <!-- Row 1: Bar + Line -->
+      <div class="charts-row" style="margin-bottom:1rem">
+        <div class="glass-card chart-card reveal" style="flex:1;min-height:300px">
+          <div class="chart-card-header">
+            <div class="chart-card-title">Income vs Expenses (6 months)</div>
+          </div>
+          <div class="chart-wrap" style="height:240px"><canvas id="barChart2"></canvas></div>
+        </div>
+        <div class="glass-card chart-card reveal" style="flex:1;min-height:300px">
+          <div class="chart-card-header">
+            <div class="chart-card-title">Savings Trend</div>
+          </div>
+          <div class="chart-wrap" style="height:240px"><canvas id="lineChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Row 2: Two Donuts -->
+      <div class="charts-row">
+        <div class="glass-card chart-card reveal" style="flex:1;min-height:320px">
+          <div class="chart-card-header">
+            <div class="chart-card-title">Expenses by Category</div>
+          </div>
+          <div class="chart-wrap" style="height:260px"><canvas id="pieChart2"></canvas></div>
+        </div>
+        <div class="glass-card chart-card reveal" style="flex:1;min-height:320px">
+          <div class="chart-card-header">
+            <div class="chart-card-title">Income by Source</div>
+          </div>
+          <div class="chart-wrap" style="height:260px"><canvas id="incomeChart"></canvas></div>
+        </div>
+      </div>
+
+    </section><!-- /analytics -->
+
+
+    <!-- ════════════════════════════════════════════════════
+         BUDGETS SECTION
+    ═════════════════════════════════════════════════════ -->
+    <section class="section" id="section-budgets">
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">Budget Tracker</div>
+          <div class="section-sub">Set limits and track your spending by category</div>
+        </div>
+        <button class="btn btn-primary ripple" id="addBudgetBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Create Budget
+        </button>
+      </div>
+
+      <div class="budgets-grid" id="budgetsGrid"></div>
+
+      <!-- Budget Chart -->
+      <div class="glass-card reveal budget-chart-wrap" style="margin-top:1rem;min-height:240px">
+        <div class="chart-card-header">
+          <div class="chart-card-title">Budget vs Actual (This Month)</div>
+        </div>
+        <div class="chart-wrap" style="height:200px"><canvas id="budgetChart"></canvas></div>
+      </div>
+
+    </section><!-- /budgets -->
+
+
+    <!-- ════════════════════════════════════════════════════
+         SAVINGS SECTION
+    ═════════════════════════════════════════════════════ -->
+    <section class="section" id="section-savings">
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">Savings Goals</div>
+          <div class="section-sub">Track your progress toward financial milestones</div>
+        </div>
+        <button class="btn btn-primary ripple" id="addSavingsBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Goal
+        </button>
+      </div>
+
+      <div class="savings-grid" id="savingsGrid"></div>
+
+    </section><!-- /savings -->
+
+
+    <!-- ════════════════════════════════════════════════════
+         REPORTS SECTION
+    ═════════════════════════════════════════════════════ -->
+    <section class="section" id="section-reports">
+
+      <div class="section-header">
+        <div>
+          <div class="section-title">Monthly Reports</div>
+          <div class="section-sub">Detailed financial summary for any month</div>
+        </div>
+        <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+          <div class="report-month-pick">
+            <select id="reportMonth" aria-label="Select report month"></select>
+          </div>
+          <button class="btn btn-primary ripple" id="downloadReportBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="stats-grid" style="margin-bottom:1.25rem">
+        <div class="glass-card stat-card reveal" style="--icon-color:#10B981">
+          <div class="stat-label">Total Income</div>
+          <div class="stat-value" id="rptIncome" style="color:var(--success)">₹0.00</div>
+        </div>
+        <div class="glass-card stat-card reveal" style="--icon-color:#EF4444">
+          <div class="stat-label">Total Expenses</div>
+          <div class="stat-value" id="rptExpenses" style="color:var(--danger)">₹0.00</div>
+        </div>
+        <div class="glass-card stat-card reveal" style="--icon-color:#6366F1">
+          <div class="stat-label">Net Savings</div>
+          <div class="stat-value" id="rptSavings" style="color:var(--primary)">₹0.00</div>
+        </div>
+        <div class="glass-card stat-card reveal" style="--icon-color:#06B6D4">
+          <div class="stat-label">Savings Rate</div>
+          <div class="stat-value" id="rptRate" style="color:var(--accent)">0%</div>
+        </div>
+      </div>
+
+      <!-- Category Breakdown -->
+      <div class="glass-card reveal">
+        <div class="chart-card-title" style="margin-bottom:1rem">Expense Category Breakdown</div>
+        <div id="rptCategories"></div>
+      </div>
+
+    </section><!-- /reports -->
+
+  </main><!-- /main-content -->
+
+</div><!-- /app-shell -->
+
+<!-- ── FAB ─────────────────────────────────────────────────── -->
+<button class="fab" id="fabBtn" title="Add Transaction" aria-label="Add transaction">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     TRANSACTION MODAL
+════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="txModal" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+  <div class="glass-card modal">
+    <div class="modal-header">
+      <div class="modal-title" id="txModalTitle">Add Transaction</div>
+      <button class="modal-close" id="txModalClose" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Type Toggle -->
+      <div class="form-group">
+        <div class="form-label">Transaction Type</div>
+        <div class="type-toggle">
+          <button class="type-btn active" data-type="income">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+            Income
+          </button>
+          <button class="type-btn" data-type="expense">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/></svg>
+            Expense
+          </button>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label class="form-label" for="txDescription">Description *</label>
+        <input class="form-input" id="txDescription" type="text" placeholder="e.g. Monthly salary, Grocery shopping…" autocomplete="off"/>
+      </div>
+
+      <!-- Amount & Date -->
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="txAmount">Amount *</label>
+          <input class="form-input" id="txAmount" type="number" min="0.01" step="0.01" placeholder="0.00"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="txDate">Date *</label>
+          <input class="form-input" id="txDate" type="date"/>
+        </div>
+      </div>
+
+      <!-- Category -->
+      <div class="form-group">
+        <label class="form-label" for="txCategory">Category</label>
+        <select class="form-input" id="txCategory"></select>
+      </div>
+
+      <!-- Note -->
+      <div class="form-group">
+        <label class="form-label" for="txNote">Note (optional)</label>
+        <input class="form-input" id="txNote" type="text" placeholder="Additional details…"/>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="txModalCancel">Cancel</button>
+      <button class="btn btn-primary ripple" id="txModalSave">Save Transaction</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     BUDGET MODAL
+════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="budgetModal" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle">
+  <div class="glass-card modal">
+    <div class="modal-header">
+      <div class="modal-title" id="budgetModalTitle">Create Budget</div>
+      <button class="modal-close" id="budgetModalClose" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="budgetName">Budget Name *</label>
+        <input class="form-input" id="budgetName" type="text" placeholder="e.g. Food Budget, Transport…"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="budgetLimit">Limit Amount *</label>
+          <input class="form-input" id="budgetLimit" type="number" min="1" step="0.01" placeholder="0.00"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="budgetPeriod">Period</label>
+          <select class="form-input" id="budgetPeriod">
+            <option value="monthly">Monthly</option>
+            <option value="all-time">All Time</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="budgetCategory">Expense Category</label>
+        <select class="form-input" id="budgetCategory"></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="budgetModalCancel">Cancel</button>
+      <button class="btn btn-primary ripple" id="budgetModalSave">Save Budget</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     SAVINGS MODAL
+════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="savingsModal" role="dialog" aria-modal="true" aria-labelledby="savingsModalTitle">
+  <div class="glass-card modal">
+    <div class="modal-header">
+      <div class="modal-title" id="savingsModalTitle">New Savings Goal</div>
+      <button class="modal-close" id="savingsModalClose" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="savingsGoalName">Goal Name *</label>
+        <input class="form-input" id="savingsGoalName" type="text" placeholder="e.g. Emergency Fund, New Laptop…"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="savingsGoalTarget">Target Amount *</label>
+          <input class="form-input" id="savingsGoalTarget" type="number" min="1" step="0.01" placeholder="0.00"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="savingsGoalCurrent">Already Saved</label>
+          <input class="form-input" id="savingsGoalCurrent" type="number" min="0" step="0.01" placeholder="0.00"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="savingsGoalDeadline">Target Date (optional)</label>
+        <input class="form-input" id="savingsGoalDeadline" type="date"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" id="savingsModalCancel">Cancel</button>
+      <button class="btn btn-primary ripple" id="savingsModalSave">Save Goal</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════
+     CONFIRM MODAL
+════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true">
+  <div class="glass-card modal" style="max-width:360px">
+    <div class="modal-body">
+      <div class="confirm-body">
+        <div class="confirm-icon">⚠️</div>
+        <div class="confirm-msg" id="confirmMessage">Are you sure?</div>
+      </div>
+    </div>
+    <div class="modal-footer" style="justify-content:center;gap:1rem">
+      <button class="btn btn-ghost" id="confirmCancel">Cancel</button>
+      <button class="btn btn-danger" id="confirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── Scripts ─────────────────────────────────────────────── -->
+<script src="js/storage.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/reports.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
